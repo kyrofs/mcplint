@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: node ${{ matrix.node }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax
+        shell: bash
+        run: |
+          node --check bin/mcplint.mjs
+          for file in lib/*.mjs test/*.mjs test/fixtures/*.mjs; do node --check "$file"; done
+      - name: Fixture suite
+        run: node test/run.mjs
+      - name: Clean server passes
+        shell: bash
+        run: node bin/mcplint.mjs -- node test/fixtures/good.mjs
+      - name: Broken server fails the build
+        shell: bash
+        run: |
+          if node bin/mcplint.mjs -- node test/fixtures/badschema.mjs; then
+            echo "expected a non-zero exit for the broken fixture" >&2
+            exit 1
+          fi
+      - name: SARIF is valid JSON
+        shell: bash
+        run: |
+          node bin/mcplint.mjs --format sarif -- node test/fixtures/badschema.mjs > report.sarif || true
+          node -e "const r = JSON.parse(require('fs').readFileSync('report.sarif','utf8')); if (!Array.isArray(r.runs) || !r.runs[0]?.results) process.exit(1); console.log('sarif results:', r.runs[0].results.length)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sarif-${{ matrix.os }}-${{ matrix.node }}
+          path: report.sarif

@@ -1,0 +1,43 @@
+{
+  "name": "mcplint",
+  "version": "0.3.14",
+  "description": "Lint a live MCP server: protocol behaviour, tool schemas, names, timeouts and safety annotations.",
+  "type": "module",
+  "bin": {
+    "mcplint": "bin/mcplint.mjs"
+  },
+  "exports": {
+    ".": "./lib/audit.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "selftest": "node bin/mcplint.mjs -- node test/fixtures/good.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "linter",
+    "ci",
+    "sarif",
+    "agent"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kyrofs/mcplint.git"
+  },
+  "homepage": "https://github.com/kyrofs/mcplint#readme",
+  "bugs": {
+    "url": "https://github.com/kyrofs/mcplint/issues"
+  }
+}
